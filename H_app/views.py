@@ -1,6 +1,6 @@
 import json
 from datetime import datetime
-import stripe
+# import stripe
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import UserPassesTestMixin, LoginRequiredMixin
@@ -28,7 +28,7 @@ from .models import (
 )
 
 
-stripe.api_key = settings.STRIPE_SECRET_KEY
+# stripe.api_key = settings.STRIPE_SECRET_KEY
 
 def home(request):
     return render(request, 'base.html')
@@ -496,55 +496,55 @@ class FacilityListView(ListView):
 
 
 
-def make_payment(request, appointment_id):
-    appointment = get_object_or_404(Appointment, id=appointment_id)
-    if request.method == 'POST':
-        form = PaymentForm(request.POST)
-        if form.is_valid():
-            amount = form.cleaned_data['amount']
-            try:
+# def make_payment(request, appointment_id):
+#     appointment = get_object_or_404(Appointment, id=appointment_id)
+#     if request.method == 'POST':
+#         form = PaymentForm(request.POST)
+#         if form.is_valid():
+#             amount = form.cleaned_data['amount']
+#             try:
                
-                charge = stripe.Charge.create(
-                    amount=int(amount * 100),  
-                    currency="usd",
-                    description=f"Payment for Appointment ID {appointment_id}",
-                    source=request.POST['stripeToken']  
-                )
+#                 charge = stripe.Charge.create(
+#                     amount=int(amount * 100),  
+#                     currency="usd",
+#                     description=f"Payment for Appointment ID {appointment_id}",
+#                     source=request.POST['stripeToken']  
+#                 )
                 
-                Payment.objects.create(
-                    appointment=appointment,
-                    amount=amount,
-                    stripe_charge_id=charge['id'],
-                )
-                messages.success(request, "Payment successful!")
-                return redirect('payment_success') 
-            except stripe.error.StripeError as e:
-                messages.error(request, f"Payment error: {str(e)}")
-    else:
-        form = PaymentForm()
-    return render(request, 'payment.html', {
-        'form': form,
-        'appointment': appointment,
-        'stripe_public_key': settings.STRIPE_PUBLIC_KEY
-    })
+#                 Payment.objects.create(
+#                     appointment=appointment,
+#                     amount=amount,
+#                     stripe_charge_id=charge['id'],
+#                 )
+#                 messages.success(request, "Payment successful!")
+#                 return redirect('payment_success') 
+#             except stripe.error.StripeError as e:
+#                 messages.error(request, f"Payment error: {str(e)}")
+#     else:
+#         form = PaymentForm()
+#     return render(request, 'payment.html', {
+#         'form': form,
+#         'appointment': appointment,
+#         'stripe_public_key': settings.STRIPE_PUBLIC_KEY
+#     })
 
 
 
-def process_payment(request, appointment_id):
-    if request.method == "POST":
-        appointment = get_object_or_404(Appointment, id=appointment_id)
-        data = json.loads(request.body)
-        try:
+# def process_payment(request, appointment_id):
+#     if request.method == "POST":
+#         appointment = get_object_or_404(Appointment, id=appointment_id)
+#         data = json.loads(request.body)
+#         try:
             
-            intent = stripe.PaymentIntent.create(
-                amount=int(appointment.fee * 100),
-                currency="usd",
-                payment_method=data["payment_method_id"],
-                confirm=True
-            )
-            return JsonResponse({"success": True})
-        except stripe.error.StripeError as e:
-            return JsonResponse({"success": False, "error": str(e)})
+#             intent = stripe.PaymentIntent.create(
+#                 amount=int(appointment.fee * 100),
+#                 currency="usd",
+#                 payment_method=data["payment_method_id"],
+#                 confirm=True
+#             )
+#             return JsonResponse({"success": True})
+#         except stripe.error.StripeError as e:
+#             return JsonResponse({"success": False, "error": str(e)})
 
 
 
