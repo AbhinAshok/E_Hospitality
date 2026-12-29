@@ -12,7 +12,7 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 import os.path
 from pathlib import Path
 from datetime import timedelta
-from decouple import config, Csv
+
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
